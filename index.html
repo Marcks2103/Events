@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EventLink · Invitations numériques avec QR code pour tous vos événements</title>
+<meta name="description" content="Créez des invitations numériques personnalisées, suivez les confirmations en direct et contrôlez l’accès à l’entrée avec un QR code.">
+<meta name="theme-color" content="#050B1F">
+<link rel="icon" href="logo-mark.png" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050B1F;--bg2:#08122E;--panel:rgba(255,255,255,.045);--line:rgba(122,162,255,.18);--ink:#EAF0FF;--mute:#93A3C7;--blue:#2563EB;--cyan:#22D3EE;--grad:linear-gradient(135deg,#2563EB 0%,#22D3EE 100%);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Inter,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,.brand{font-family:Outfit,Inter,system-ui,sans-serif;margin:0}
+a{color:inherit;text-decoration:none}
+img{max-width:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;border-radius:999px;font:600 1rem Outfit,sans-serif;border:1px solid transparent;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}
+.btn.main{background:var(--grad);color:#021027;box-shadow:0 8px 28px rgba(34,211,238,.28)}
+.btn.main:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(34,211,238,.4)}
+.btn.ghost{border-color:var(--line);color:var(--ink);background:var(--panel)}
+.btn.ghost:hover{border-color:var(--cyan)}
+/* fond lumineux */
+.glow{position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(60% 40% at 12% 0%,rgba(37,99,235,.35),transparent 70%),radial-gradient(50% 40% at 100% 20%,rgba(34,211,238,.16),transparent 70%),radial-gradient(70% 50% at 50% 110%,rgba(37,99,235,.28),transparent 70%)}
+/* navigation */
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(5,11,31,.72);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.35rem;letter-spacing:-.01em}
+.brand img{height:36px;width:auto}
+.brand b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+.links{display:none;gap:26px;color:var(--mute);font-size:.95rem}
+.links a:hover{color:var(--ink)}
+@media (min-width:860px){.links{display:flex}}
+.nav .btn{padding:9px 20px;font-size:.95rem}
+/* hero */
+.hero{padding:44px 20px 30px;display:grid;gap:30px;align-items:center}
+@media (min-width:900px){.hero{grid-template-columns:1.05fr 1fr;padding:70px 20px 50px;gap:40px}}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--mute);font-size:.85rem;margin-bottom:18px}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+h1{font-size:clamp(2.3rem,7.4vw,4rem);line-height:1.04;font-weight:800;letter-spacing:-.025em}
+h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mute);font-size:1.12rem;max-width:520px;margin:18px 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:26px;color:var(--mute);font-size:.9rem}
+.trust span::before{content:"✓";color:var(--cyan);margin-right:7px;font-weight:700}
+/* scène 3D */
+.scene{perspective:1300px;position:relative;min-height:340px;display:grid;place-items:center;--rx:0;--ry:0}
+@media (min-width:900px){.scene{min-height:440px}}
+.stage{position:relative;width:100%;max-width:520px;transform-style:preserve-3d;transform:rotateX(calc(6deg + var(--rx)*-5deg)) rotateY(calc(-14deg + var(--ry)*9deg));transition:transform .25s ease-out}
+.dash{width:100%;border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,#0B1A44,#071030);box-shadow:0 40px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03) inset;overflow:hidden;transform:translateZ(0)}
+.dash-top{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--mute);font-size:.72rem}
+.dash-top i{width:9px;height:9px;border-radius:50%;background:#1E3A8A}.dash-top i:first-child{background:#22D3EE}
+.dash-top span{margin-left:8px}
+.dash-body{display:grid;grid-template-columns:44px 1fr}
+.side{border-right:1px solid var(--line);padding:12px 0;display:grid;gap:10px;justify-items:center;align-content:start}
+.side i{width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.08)}.side i.on{background:var(--grad)}
+.main{padding:14px;display:grid;gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpis div{border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:rgba(255,255,255,.03)}
+.kpis small{display:block;color:var(--mute);font-size:.66rem}.kpis b{font:700 1.25rem Outfit,sans-serif}
+.kpis div:nth-child(2) b{color:var(--cyan)}
+.chart{border:1px solid var(--line);border-radius:12px;padding:8px;background:rgba(255,255,255,.03)}
+.chart svg{display:block;width:100%;height:78px}
+.rows{display:grid;gap:7px}
+.rows div{display:flex;align-items:center;gap:9px;font-size:.74rem;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03)}
+.rows .av{width:22px;height:22px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#021027;font:700 .7rem Outfit,sans-serif}
+.rows em{margin-left:auto;font-style:normal;color:var(--mute)}
+.rows u{text-decoration:none;color:#34D399;font-weight:700}
+.phone{position:absolute;right:-6px;bottom:-26px;width:170px;transform:translateZ(70px) rotateY(10deg);border:6px solid #0B1536;border-radius:28px;background:#fff;box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.12);overflow:hidden}
+@media (min-width:900px){.phone{width:190px;right:-24px}}
+.card{padding:16px 12px 14px;text-align:center;color:#6F5A2E;font-family:'Cormorant Garamond',Georgia,serif}
+.card small{display:block;font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;font-family:Inter,sans-serif}
+.card h4{margin:4px 0;font:italic 500 1.15rem 'Cormorant Garamond',Georgia,serif;color:#8A6D2F}
+.card .nm{font:600 .62rem Inter,sans-serif;letter-spacing:.14em;color:#8A6D2F}
+.card .dt{display:flex;justify-content:center;align-items:center;gap:8px;margin:8px 0;font-family:Inter,sans-serif;color:#8A6D2F}
+.card .dt b{font:500 1.5rem 'Cormorant Garamond',Georgia,serif;border-left:1px solid #C9B27A;border-right:1px solid #C9B27A;padding:0 8px}
+.card .dt span{font-size:.5rem;letter-spacing:.2em}
+.qr{width:58px;height:58px;margin:8px auto 4px;background:#fff;display:block}
+.card .tb{font:500 .5rem Inter,sans-serif;color:#8A6D2F;letter-spacing:.06em}
+.float{position:absolute;left:-8px;top:-18px;transform:translateZ(60px);padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(7,16,48,.92);font-size:.72rem;color:var(--ink);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.float b{color:#34D399}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -8px}}
+.float{animation:bob 5s ease-in-out infinite}.phone{animation:bob 6s ease-in-out infinite .6s}
+/* sections */
+section{padding:62px 0}
+.eyebrow{color:var(--cyan);font:600 .85rem Outfit,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+h2{font-size:clamp(1.8rem,5vw,2.7rem);line-height:1.1;font-weight:700;letter-spacing:-.02em;max-width:640px}
+.sub{color:var(--mute);max-width:560px;margin:12px 0 30px}
+.bar{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--line);margin-top:6px}
+@media (min-width:760px){.bar{grid-template-columns:repeat(4,1fr)}}
+.bar div{background:var(--bg2);padding:20px 16px;display:flex;gap:12px;align-items:center}
+.bar svg{width:30px;height:30px;flex:none;stroke:var(--cyan);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bar b{font:600 .98rem Outfit,sans-serif;line-height:1.25}
+.grid{display:grid;gap:14px}
+@media (min-width:700px){.grid.c2{grid-template-columns:repeat(2,1fr)}.grid.c3{grid-template-columns:repeat(3,1fr)}.grid.c4{grid-template-columns:repeat(4,1fr)}}
+.tilt{border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--panel);transition:transform .25s ease-out,border-color .25s;transform-style:preserve-3d;will-change:transform}
+.tilt:hover{border-color:rgba(34,211,238,.55)}
+.step b.n{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--grad);color:#021027;font:700 1.1rem Outfit,sans-serif;margin-bottom:14px}
+.tilt h3{font-size:1.2rem;margin-bottom:6px}
+.tilt p{margin:0;color:var(--mute);font-size:.95rem}
+.soon{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--cyan);font:600 .68rem Inter,sans-serif;vertical-align:middle}
+/* styles */
+.rail{display:flex;gap:16px;overflow-x:auto;padding:6px 20px 26px;margin:0 -20px;scroll-snap-type:x mandatory;scroll-padding-left:20px;-webkit-overflow-scrolling:touch}
+.rail::-webkit-scrollbar{height:6px}.rail::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}
+.sty{flex:0 0 220px;scroll-snap-align:start;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel);transition:transform .25s ease-out,border-color .25s}
+.sty:hover{border-color:var(--cyan)}
+.sty .pv{height:150px;display:grid;place-items:center;text-align:center;padding:12px}
+.sty .pv i{display:block;font:italic 500 1.5rem 'Cormorant Garamond',Georgia,serif}
+.sty .pv small{display:block;margin-top:6px;font:600 .6rem Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
+.sty .tx{padding:14px 16px 16px}.sty h3{font-size:1.05rem}.sty p{margin:4px 0 10px;color:var(--mute);font-size:.85rem}
+.sty a{color:var(--cyan);font:600 .88rem Outfit,sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.chips span{padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:.92rem}
+/* faq */
+details{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:10px;padding:0 18px}
+summary{cursor:pointer;padding:16px 0;font:600 1.02rem Outfit,sans-serif;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";color:var(--cyan);font-size:1.3rem;line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin:0 0 16px;color:var(--mute)}
+/* appel final */
+.final{border:1px solid var(--line);border-radius:26px;padding:34px 22px;text-align:center;background:radial-gradient(80% 120% at 50% 0%,rgba(37,99,235,.35),transparent 70%),var(--bg2)}
+.final img{width:min(340px,80%);margin:0 auto 10px;display:block}
+.final p{color:var(--mute);max-width:460px;margin:10px auto 22px}
+footer{padding:34px 0 120px;border-top:1px solid var(--line);color:var(--mute);font-size:.9rem}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:center}
+/* assistant */
+#bot{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:80}
+#botBtn{width:58px;height:58px;border-radius:50%;border:0;background:var(--grad);color:#021027;cursor:pointer;box-shadow:0 10px 30px rgba(34,211,238,.4);display:grid;place-items:center}
+#botBtn svg{width:28px;height:28px;stroke:#021027;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#botTip{position:absolute;right:68px;bottom:8px;width:max-content;max-width:210px;padding:10px 14px;border-radius:14px 14px 4px 14px;background:#0B1A44;border:1px solid var(--line);font-size:.85rem;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+#panel{position:absolute;right:0;bottom:70px;width:min(360px,calc(100vw - 32px));height:min(520px,calc(100svh - 110px));display:flex;flex-direction:column;border:1px solid var(--line);border-radius:20px;background:#07112E;box-shadow:0 30px 70px rgba(0,0,0,.6);overflow:hidden}
+#panel[hidden],#botTip[hidden]{display:none}
+.ph{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.ph img{height:28px}.ph b{font:600 1rem Outfit,sans-serif}.ph small{display:block;color:var(--mute);font-size:.72rem;font-weight:400}
+.ph button{margin-left:auto;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:.78rem;cursor:pointer}
+.ph button[aria-pressed="true"]{border-color:var(--cyan);color:var(--cyan)}
+#msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:86%;padding:10px 13px;border-radius:14px;font-size:.92rem;line-height:1.45}
+.m.bot{background:#0E1E52;border:1px solid var(--line);border-bottom-left-radius:4px;align-self:flex-start}
+.m.me{background:var(--grad);color:#021027;border-bottom-right-radius:4px;align-self:flex-end}
+.m .say{display:block;margin-top:6px;border:0;background:transparent;color:var(--cyan);font-size:.78rem;cursor:pointer;padding:0}
+.sug{display:flex;flex-wrap:wrap;gap:7px;padding:0 14px 10px}
+.sug button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:.8rem;cursor:pointer}
+.sug button:hover{border-color:var(--cyan)}
+#askf{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+#askf input{flex:1;min-width:0;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:10px 14px;font:inherit;font-size:.92rem}
+#askf button{border:0;border-radius:999px;background:var(--grad);color:#021027;font:600 .92rem Outfit,sans-serif;padding:0 16px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.float,.phone{animation:none}.stage,.tilt,.sty{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+
+<nav><div class="wrap nav">
+  <a href="#haut" class="brand" aria-label="EventLink, accueil"><img src="logo-mark.png" alt=""><span>Event<b>Link</b></span></a>
+  <div class="links"><a href="#fonctions">Fonctionnalités</a><a href="#etapes">Comment ça marche</a><a href="#styles">Styles</a><a href="#faq">Questions</a></div>
+  <a class="btn main" href="maries.html#creer">Commander</a>
+</div></nav>
+
+<main id="haut">
+<div class="wrap hero">
+  <div>
+    <span class="pill"><i></i>Connect. Invite. Celebrate.</span>
+    <h1>Vos invitations, vos invités, <em>un seul lien.</em></h1>
+    <p class="lead">Créez des invitations numériques personnalisées avec QR code, suivez les confirmations en direct et contrôlez l’accès à l’entrée de votre événement.</p>
+    <div class="cta">
+      <a class="btn main" href="maries.html#creer">Commander</a>
+      <a class="btn ghost" href="moderne.html">Voir un exemple</a>
+    </div>
+    <div class="trust"><span>Sans papier</span><span>QR code à l’entrée</span><span>Confirmations en direct</span></div>
+  </div>
+
+  <div class="scene" id="scene" aria-hidden="true">
+    <div class="stage" id="stage">
+      <div class="dash">
+        <div class="dash-top"><i></i><i></i><i></i><span>EventLink · Tableau de bord</span></div>
+        <div class="dash-body">
+          <div class="side"><i class="on"></i><i></i><i></i><i></i></div>
+          <div class="main">
+            <div class="kpis"><div><small>Invités</small><b>248</b></div><div><small>Confirmés</small><b>192</b></div><div><small>Personnes</small><b>311</b></div></div>
+            <div class="chart"><svg viewBox="0 0 300 80" preserveAspectRatio="none"><defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#22D3EE" stop-opacity=".45"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></linearGradient></defs><path d="M0 62 C40 56 60 36 100 42 S170 18 210 26 S270 8 300 12 L300 80 L0 80Z" fill="url(#g1)"/><path d="M0 62 C40 56 60 36 100 42 S170 18 210 26 S270 8 300 12" fill="none" stroke="#22D3EE" stroke-width="2.2"/></svg></div>
+            <div class="rows">
+              <div><span class="av">1</span>Invité(e) 1<em>Famille</em><u>✓</u></div>
+              <div><span class="av">2</span>Invité(e) 2<em>Ami(e)</em><u>✓</u></div>
+              <div><span class="av">3</span>Invité(e) 3<em>VIP</em><u>✓</u></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="float">Nouvelle confirmation <b>✓</b><br><span style="color:var(--mute)">Table 4 attribuée</span></div>
+      <div class="phone"><div class="card">
+        <small>Vous êtes invité(e) au</small><h4>mariage de</h4><div class="nm">PRÉNOM &amp; PRÉNOM</div>
+        <div class="dt"><span>SAM</span><b>25</b><span>SEPT</span></div>
+        <svg class="qr" viewBox="0 0 21 21" shape-rendering="crispEdges" id="miniqr"></svg>
+        <div class="tb">TABLE 4 · TENUE ÉLÉGANTE</div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="bar">
+    <div><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><b>Gestion d’événements</b></div>
+    <div><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2"/><rect x="8" y="8" width="3" height="3"/><rect x="13" y="8" width="3" height="3"/><rect x="8" y="13" width="3" height="3"/><path d="M14 14h2v2"/></svg><b>Contrôle d’accès</b></div>
+    <div><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5M15.5 14.8c3 .1 5.5 2 5.5 5"/></svg><b>Invitations intelligentes</b></div>
+    <div><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><b>Statistiques en temps réel</b></div>
+  </div>
+</div>
+
+<section id="etapes"><div class="wrap">
+  <div class="eyebrow">Comment ça marche</div>
+  <h2>De la commande à l’entrée, en quatre étapes.</h2>
+  <p class="sub">Vous n’avez rien à programmer : vous remplissez un formulaire, EventLink s’occupe du reste.</p>
+  <div class="grid c4">
+    <div class="tilt step"><b class="n">1</b><h3>Commandez</h3><p>Créez votre compte et choisissez votre type d’événement : mariage, anniversaire, conférence…</p></div>
+    <div class="tilt step"><b class="n">2</b><h3>Personnalisez</h3><p>Noms, date, lieu, programme, photos et style : tout se règle dans votre espace.</p></div>
+    <div class="tilt step"><b class="n">3</b><h3>Envoyez les liens</h3><p>Chaque invité reçoit son lien personnel, par WhatsApp par exemple, et confirme en un clic.</p></div>
+    <div class="tilt step"><b class="n">4</b><h3>Accueillez</h3><p>Chaque invité reçoit sa carte avec sa table, sa tenue et son QR code pour entrer.</p></div>
+  </div>
+</div></section>
+
+<section id="fonctions"><div class="wrap">
+  <div class="eyebrow">Fonctionnalités</div>
+  <h2>Tout ce qu’il faut pour un événement sans stress.</h2>
+  <p class="sub">Une plateforme simple, pensée pour le téléphone, du premier lien envoyé jusqu’à l’accueil des invités.</p>
+  <div class="grid c3">
+    <div class="tilt"><h3>Lien personnel</h3><p>Chaque invité a son propre lien, avec son nom déjà affiché.</p></div>
+    <div class="tilt"><h3>Confirmation en direct</h3><p>Vous voyez qui vient, qui refuse et qui n’a pas encore répondu, avec le nombre de personnes.</p></div>
+    <div class="tilt"><h3>Tables et tenues par groupe</h3><p>Famille, amis, collègues, intervenants : chaque groupe a sa table et son dress code.</p></div>
+    <div class="tilt"><h3>Carte avec QR code</h3><p>L’invité enregistre sa carte en image et la présente sur son téléphone.</p></div>
+    <div class="tilt"><h3>Programme et photos</h3><p>Déroulement, lieu avec itinéraire, contacts et galerie photo, au même endroit.</p></div>
+    <div class="tilt"><h3>Scan à l’entrée <span class="soon">Bientôt</span></h3><p>Lecture du QR code, nom et table affichés, alerte si un code est déjà utilisé.</p></div>
+  </div>
+</div></section>
+
+<section id="styles"><div class="wrap">
+  <div class="eyebrow">Styles</div>
+  <h2>Dix styles pour tous vos événements.</h2>
+  <p class="sub">Chaque style a sa propre mise en page et ses propres rubriques. Touchez un style pour voir son aperçu.</p>
+  <div class="rail" id="styleRail"></div>
+  <div class="chips" aria-label="Types d’événements"><span>Mariage</span><span>Anniversaire</span><span>Baptême</span><span>Gala ou soirée</span><span>Conférence</span><span>Remise de diplôme</span><span>Fête</span></div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <div class="eyebrow">Questions fréquentes</div>
+  <h2>Vous vous demandez peut-être…</h2>
+  <div style="margin-top:26px;max-width:760px">
+    <details><summary>Comment mes invités reçoivent-ils leur invitation ?</summary><p>Vous leur envoyez un lien personnel, par WhatsApp, SMS ou e-mail. Ils l’ouvrent sur leur téléphone, confirment leur présence et reçoivent leur carte avec leur QR code.</p></details>
+    <details><summary>Faut-il des compétences techniques ?</summary><p>Non. Vous remplissez un formulaire dans votre espace : noms, date, lieu, programme, photos. Les pages se mettent à jour toutes seules.</p></details>
+    <details><summary>Que se passe-t-il le jour de l’événement ?</summary><p>Chaque invité présente le QR code de sa carte à l’entrée. L’application de scan, qui affichera son nom et sa table, est en préparation.</p></details>
+    <details><summary>Est-ce que je peux organiser autre chose qu’un mariage ?</summary><p>Oui : anniversaire, baptême, gala, conférence, remise de diplôme ou fête. Les rubriques s’adaptent à votre type d’événement.</p></details>
+    <details><summary>Mes données sont-elles protégées ?</summary><p>Chaque compte ne voit que son propre événement. Vous pouvez changer votre mot de passe et supprimer votre compte, ce qui efface vos invités, vos réponses et vos photos.</p></details>
+    <details><summary>Combien ça coûte ?</summary><p>Les tarifs dépendent de votre événement. Appuyez sur « Commander » pour créer votre compte et préparer votre invitation.</p></details>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="final">
+    <img src="logo-complet.png" alt="EventLink : Connect. Invite. Celebrate.">
+    <h2 style="margin:0 auto;text-align:center">Prêt à inviter ?</h2>
+    <p>Créez votre compte, choisissez votre style et envoyez vos premiers liens aujourd’hui.</p>
+    <a class="btn main" href="maries.html#creer">Commander</a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap foot">
+  <a href="#haut" class="brand"><img src="logo-mark.png" alt=""><span>Event<b>Link</b></span></a>
+  <span>Connect. Invite. Celebrate. · © EventLink</span>
+  <span id="contactLine"></span>
+</div></footer>
+
+<!-- Assistant -->
+<div id="bot">
+  <div id="botTip">Bonjour ! Une question sur EventLink ?</div>
+  <div id="panel" hidden role="dialog" aria-label="Assistant EventLink">
+    <div class="ph"><img src="logo-mark.png" alt=""><b>Assistant EventLink<small>Réponses écrites, lecture à voix haute</small></b><button type="button" id="voice" aria-pressed="false">🔊 Voix</button></div>
+    <div id="msgs" aria-live="polite"></div>
+    <div class="sug" id="sug"></div>
+    <form id="askf"><input id="ask" placeholder="Posez votre question…" autocomplete="off" aria-label="Votre question"><button>Envoyer</button></form>
+  </div>
+  <button id="botBtn" type="button" aria-label="Ouvrir l’assistant"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.6 7.1L3 21l1.9-5.7A8 8 0 1121 12z"/></svg></button>
+</div>
+
+<script>
+/* ===== Réglages à modifier ===== */
+const CONFIG={whatsapp:"",email:""};   // ex. whatsapp:"243XXXXXXXXX" (sans le +), email:"contact@..."
+
+/* ===== Contact (affiché seulement s'il est renseigné) ===== */
+(function(){const c=document.getElementById("contactLine");const p=[];
+  if(CONFIG.whatsapp)p.push('<a href="https://wa.me/'+CONFIG.whatsapp.replace(/\D/g,"")+'">WhatsApp</a>');
+  if(CONFIG.email)p.push('<a href="mailto:'+CONFIG.email+'">'+CONFIG.email+'</a>');
+  c.innerHTML=p.join(" · ")})();
+
+/* ===== Mini QR décoratif de la carte d'exemple ===== */
+(function(){const s=document.getElementById("miniqr");let h="",seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
+  const fin=(x,y)=>{h+=`<rect x="${x}" y="${y}" width="7" height="7" fill="#1b1b1b"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#1b1b1b"/>`};
+  for(let y=0;y<21;y++)for(let x=0;x<21;x++){const inF=(x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12);if(!inF&&r()>.52)h+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#1b1b1b"/>`}
+  fin(0,0);fin(14,0);fin(0,14);s.innerHTML=h})();
+
+/* ===== Scène 3D : mouvement au doigt / à la souris et au défilement ===== */
+(function(){const sc=document.getElementById("scene");if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const set=(x,y)=>{sc.style.setProperty("--rx",y.toFixed(3));sc.style.setProperty("--ry",x.toFixed(3))};
+  const move=e=>{const t=e.touches?e.touches[0]:e,b=sc.getBoundingClientRect();set(((t.clientX-b.left)/b.width-.5)*2,((t.clientY-b.top)/b.height-.5)*2)};
+  sc.addEventListener("pointermove",move);sc.addEventListener("touchmove",move,{passive:true});
+  sc.addEventListener("pointerleave",()=>set(0,0));
+  addEventListener("scroll",()=>{const b=sc.getBoundingClientRect();set(0,Math.max(-1,Math.min(1,(b.top/innerHeight-.2)*1.4)))},{passive:true})})();
+
+/* ===== Cartes en relief au toucher ===== */
+(function(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  document.querySelectorAll(".tilt,.sty").forEach(el=>{
+    const mv=e=>{const t=e.touches?e.touches[0]:e,b=el.getBoundingClientRect(),x=(t.clientX-b.left)/b.width-.5,y=(t.clientY-b.top)/b.height-.5;
+      el.style.transform=`perspective(700px) rotateY(${x*10}deg) rotateX(${-y*10}deg) translateY(-3px)`};
+    const rs=()=>{el.style.transform=""};
+    el.addEventListener("pointermove",mv);el.addEventListener("pointerleave",rs);el.addEventListener("touchmove",mv,{passive:true});el.addEventListener("touchend",rs)})})();
+
+/* ===== Carrousel des dix styles ===== */
+(function(){const S=[
+ ["elegant.html","Élégant et épuré","Mariage, baptême","#FBFBF8","#2F5D50","#1D2A26","Prénom & Prénom"],
+ ["dore.html","Chaud et doré","Mariage, gala","#2A170D","#D4A94E","#F6EBDA","Prénom & Prénom"],
+ ["enveloppe.html","Romantique, enveloppe","Mariage, baptême","#2F4660","#8FA3BA","#F4F1EA","L’enveloppe s’ouvre"],
+ ["moderne.html","Moderne minimaliste","Conférence, séminaire","#FFFFFF","#E4572E","#111111","Titre de la conférence"],
+ ["wax.html","Africain, motifs wax","Fête, mariage","#3B1A06","#0F766E","#FFF1D6","Nom de la fête"],
+ ["floral.html","Floral romantique","Mariage, baptême","#FFF7F5","#B84A6B","#3A2430","Prénom & Prénom"],
+ ["nocturne.html","Nocturne, soirée de gala","Gala, soirée","#0F1020","#D9B45B","#F1ECDD","Nom de la soirée"],
+ ["festif.html","Festif et coloré","Anniversaire, fête","#FFFBF0","#FF4D6D","#22223B","Prénom"],
+ ["pastel.html","Pastel doux","Baptême, enfants","#F7F9FC","#6C8EBF","#2D3A4A","Prénom"],
+ ["academique.html","Académique et solennel","Remise de diplôme","#14213D","#B8860B","#F8F5EF","Nom du diplômé(e)"]];
+ document.getElementById("styleRail").innerHTML=S.map(s=>`<a class="sty" href="${s[0]}"><div class="pv" style="background:${s[3]};color:${s[5]}"><div><i style="color:${s[4]}">${s[6]}</i><small>${s[2]}</small></div></div><div class="tx"><h3>${s[1]}</h3><p>${s[2]}</p><span style="color:var(--cyan);font:600 .88rem Outfit,sans-serif">Voir l’aperçu →</span></div></a>`).join("")})();
+
+/* ===== Assistant (réponses écrites + lecture à voix haute) ===== */
+(function(){
+ const KB=[
+  {k:["prix","tarif","coût","cout","payer","paiement","combien","gratuit"],a:"Les tarifs dépendent de votre événement. Appuyez sur « Commander » pour créer votre compte et préparer votre invitation ; les modalités vous sont ensuite confirmées."},
+  {k:["comment","fonctionne","marche","étape","etape","principe"],a:"C’est simple : 1) vous commandez et créez votre compte, 2) vous remplissez les informations de votre événement et choisissez un style, 3) vous envoyez à chaque invité son lien personnel, 4) l’invité confirme et reçoit sa carte avec son QR code."},
+  {k:["qr","entrée","entree","scan","accès","acces","contrôle","controle"],a:"Chaque invité reçoit une carte avec son QR code, sa table et sa tenue. À l’entrée, il présente son code. L’application de scan est en préparation : elle affichera son nom et sa table, et signalera un code déjà utilisé."},
+  {k:["style","modèle","modele","design","thème","theme","couleur"],a:"Il y a dix styles : élégant, chaud et doré, romantique avec enveloppe, moderne, africain wax, floral, nocturne, festif, pastel et académique. Chacun a sa propre mise en page. Vous pouvez en voir l’aperçu dans la section Styles."},
+  {k:["événement","evenement","mariage","anniversaire","baptême","bapteme","conférence","conference","gala","diplôme","diplome","fête","fete"],a:"EventLink s’adapte à sept types d’événements : mariage, anniversaire, baptême, gala ou soirée, conférence, remise de diplôme et fête. Les rubriques et les textes changent selon le type."},
+  {k:["table","tenue","dress","groupe"],a:"Vous définissez des groupes d’invités (famille, amis, collègues, intervenants…). Chaque groupe a sa table et sa tenue, et l’invité les voit sur sa carte après sa confirmation."},
+  {k:["photo","image","galerie"],a:"Vous pouvez envoyer plusieurs photos depuis votre espace. Elles apparaissent sur l’invitation, dans la galerie et sur la carte de l’invité."},
+  {k:["lien","whatsapp","envoyer","envoi","partager"],a:"Chaque invité a un lien personnel avec son nom. Vous le copiez dans votre espace et l’envoyez par WhatsApp, SMS ou e-mail."},
+  {k:["données","donnees","sécurité","securite","supprimer","compte","mot de passe","confidential"],a:"Chaque compte ne voit que son propre événement. Vous pouvez changer votre mot de passe et supprimer votre compte, ce qui efface vos invités, vos réponses et vos photos."},
+  {k:["bonjour","salut","hello","bonsoir"],a:"Bonjour ! Je peux vous expliquer comment fonctionne EventLink, les styles, le QR code ou les types d’événements. Que voulez-vous savoir ?"},
+  {k:["commander","commande","créer","creer","inscri","démarrer","demarrer"],a:"Pour commencer, appuyez sur « Commander » : vous créez votre compte, vous choisissez votre type d’événement, puis vous remplissez votre invitation."}
+ ];
+ const FALL="Je n’ai pas la réponse à cette question. Appuyez sur « Commander » pour démarrer"+(CONFIG.whatsapp?", ou écrivez-nous sur WhatsApp.":".");
+ const norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const $=id=>document.getElementById(id);let voiceOn=false,opened=false;
+ function say(t){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";const v=speechSynthesis.getVoices().find(x=>/^fr/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}
+ function add(t,who){const d=document.createElement("div");d.className="m "+who;d.textContent=t;
+  if(who==="bot"&&"speechSynthesis" in window){const b=document.createElement("button");b.type="button";b.className="say";b.textContent="🔊 Écouter";b.onclick=()=>say(t);d.appendChild(b)}
+  $("msgs").appendChild(d);$("msgs").scrollTop=$("msgs").scrollHeight}
+ function answer(q){const n=norm(q);let best=null,sc=0;KB.forEach(e=>{const s=e.k.filter(k=>n.includes(norm(k))).length;if(s>sc){sc=s;best=e}});return best?best.a:FALL}
+ function ask(q){q=q.trim();if(!q)return;add(q,"me");const a=answer(q);setTimeout(()=>{add(a,"bot");if(voiceOn)say(a)},250)}
+ $("sug").innerHTML=["Comment ça marche ?","Quels styles ?","Le QR code","Quels événements ?"].map(s=>`<button type="button">${s}</button>`).join("");
+ $("sug").onclick=e=>{if(e.target.tagName==="BUTTON")ask(e.target.textContent)};
+ $("askf").onsubmit=e=>{e.preventDefault();ask($("ask").value);$("ask").value=""};
+ $("voice").onclick=()=>{voiceOn=!voiceOn;$("voice").setAttribute("aria-pressed",voiceOn);if(!voiceOn&&window.speechSynthesis)speechSynthesis.cancel()};
+ function open(){$("panel").hidden=false;$("botTip").hidden=true;if(!opened){opened=true;add("Bonjour ! Je suis l’assistant EventLink. Je peux vous expliquer le fonctionnement, les styles et le QR code. Activez « Voix » pour que je lise mes réponses à voix haute.","bot")}$("ask").focus()}
+ $("botBtn").onclick=()=>{$("panel").hidden?open():($("panel").hidden=true)};
+ setTimeout(()=>{if($("panel").hidden)$("botTip").hidden=false},2500);setTimeout(()=>{$("botTip").hidden=true},12000);
+})();
+</script>
+</body>
+</html>

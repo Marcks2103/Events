@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#050B1F"><title>EventLink · Tableau de bord</title>
+<link rel="icon" href="logo-mark.png" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050B1F;--bg2:#08122E;--panel:rgba(255,255,255,.045);--line:rgba(122,162,255,.18);--ink:#EAF0FF;--mute:#93A3C7;--blue:#2563EB;--cyan:#22D3EE;--grad:linear-gradient(135deg,#2563EB,#22D3EE);--red:#F87171;--green:#34D399}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Inter,system-ui,sans-serif;min-height:100svh}
+h1,h2,h3,.brand{font-family:Outfit,Inter,sans-serif;margin:0}
+.glow{position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(60% 40% at 10% 0%,rgba(37,99,235,.32),transparent 70%),radial-gradient(50% 40% at 100% 15%,rgba(34,211,238,.14),transparent 70%)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:1.25rem;color:var(--ink);text-decoration:none}
+.brand img{height:32px}.brand b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+select option{background:#0B1536;color:var(--ink)}
+input::placeholder,textarea::placeholder{color:#6B7BA3}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+textarea{min-height:120px;resize:vertical}
+label{display:grid;gap:6px;font-size:.88rem;color:var(--mute)}
+button{font:600 .98rem Outfit,sans-serif;cursor:pointer;border:0;border-radius:999px;padding:12px 22px;background:var(--grad);color:#021027;width:auto}
+button:hover{filter:brightness(1.08)}
+button.l{background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:8px 14px;font-size:.85rem;font-weight:500}
+button.danger{background:#DC2626;color:#fff}
+.box{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:16px;display:grid;gap:10px;margin-bottom:14px}
+.box p{margin:0;color:var(--mute);font-size:.92rem}
+h2{font-size:1.35rem;font-weight:600;margin:6px 0 14px}
+h3{font-size:1.05rem;font-weight:600;margin:20px 0 10px}
+.err{color:var(--red);font-size:.9rem}.ok{color:var(--green);font-size:.9rem}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:11px 0;color:var(--mute);font-size:.92rem}
+.row b{display:block;color:var(--ink);font-weight:500}
+.th{display:inline-block;margin:4px;text-align:center}.th img{display:block;width:84px;height:84px;object-fit:cover;border-radius:12px}.th button{padding:4px 10px;font-size:.78rem;margin-top:5px}
+[hidden]{display:none!important}
+/* écrans de connexion */
+.auth{max-width:440px;margin:0 auto;padding:0 18px}
+.auth .box{padding:20px;margin-top:28px}
+.auth .logo{display:block;width:min(260px,70%);margin:0 auto 6px}
+.auth b{font:600 1.2rem Outfit,sans-serif}
+/* application */
+#app header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;height:62px;padding:0 16px;backdrop-filter:blur(14px);background:rgba(5,11,31,.8);border-bottom:1px solid var(--line)}
+.evn{flex:1;min-width:0;text-align:right;color:var(--mute);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .tabs{position:fixed;z-index:40;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,1fr);background:rgba(5,11,31,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs button{display:grid;justify-items:center;gap:2px;background:transparent;color:var(--mute);border-radius:12px;padding:6px 2px;font:500 .66rem Inter,sans-serif}
+.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-selected="true"]{color:var(--cyan);background:rgba(34,211,238,.09)}
+.content{max-width:760px;margin:0 auto;padding:20px 16px 110px}
+@media (min-width:900px){
+  #app .tabs{top:62px;bottom:0;right:auto;width:220px;grid-template-columns:1fr;align-content:start;gap:4px;border-top:0;border-right:1px solid var(--line);padding:16px 10px}
+  .tabs button{display:flex;gap:12px;align-items:center;justify-content:flex-start;padding:11px 14px;font:500 .95rem Inter,sans-serif}
+  .content{margin-left:220px;max-width:none;padding:28px 40px 60px}.content>div{max-width:760px}
+}
+/* indicateurs */
+.tot{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tot div:first-child{grid-column:1/-1}
+@media (min-width:560px){.tot div:first-child{grid-column:auto}}
+@media (min-width:560px){.tot{grid-template-columns:repeat(3,1fr)}}
+.tot div{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px;color:var(--mute);font-size:.82rem}
+.tot b{display:block;font:700 1.9rem Outfit,sans-serif;color:var(--ink);line-height:1.1;margin-bottom:2px}
+.tot div:nth-child(2) b{color:var(--cyan)}.tot div:nth-child(4) b{color:var(--red)}
+.prog{height:10px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin:14px 0 6px}
+.prog i{display:block;height:100%;width:0;background:var(--grad);border-radius:99px;transition:width .5s}
+.steps{display:grid;gap:10px}
+.steps button{display:flex;align-items:center;gap:12px;justify-content:flex-start;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font:500 .98rem Inter,sans-serif}
+.steps b{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--grad);color:#021027;font:700 .9rem Outfit,sans-serif;flex:none}
+</style></head>
+<body>
+<div class="glow"></div>
+<div class="auth">
+<div id="login" class="box" hidden>
+ <img class="logo" src="logo-complet.png" alt="EventLink">
+ <b id="lt">Connexion</b>
+ <input id="em" type="email" placeholder="E-mail" autocomplete="username">
+ <input id="pw" type="password" placeholder="Mot de passe (8 caractères minimum)" autocomplete="current-password">
+ <button id="go">Se connecter</button>
+ <button class="l" id="mode" type="button">Pas encore de compte ? Créer un compte</button>
+ <button class="l" id="forgot" type="button">Mot de passe oublié</button>
+ <div id="lerr" class="err" role="alert"></div>
+</div>
+<div id="rec" class="box" hidden>
+ <b>Nouveau mot de passe</b><input id="rp" type="password" placeholder="Nouveau mot de passe" autocomplete="new-password">
+ <button id="rgo">Enregistrer</button><div id="rerr" class="err" role="alert"></div>
+</div>
+<div id="choose" class="box" hidden>
+ <img class="logo" src="logo-complet.png" alt="EventLink">
+ <b>Quel événement organisez-vous ?</b>
+ <p>Les rubriques et les groupes d’invités s’adaptent à votre choix.</p>
+ <select id="typ"><option value="mariage">Mariage</option><option value="anniversaire">Anniversaire</option><option value="bapteme">Baptême</option><option value="gala">Gala ou soirée</option><option value="conference">Conférence ou séminaire</option><option value="diplome">Remise de diplôme</option><option value="fete">Fête de fin d’année ou autre</option></select>
+ <button id="typok">Continuer</button><div id="terr" class="err" role="alert"></div>
+</div>
+</div>
+
+<div id="app" hidden>
+<header><a class="brand" href="index.html"><img src="logo-mark.png" alt=""><span>Event<b>Link</b></span></a><span class="evn" id="evName"></span><button class="l" id="out">Déconnexion</button></header>
+<nav class="tabs" id="tabs" aria-label="Sections"><button type="button" data-t="home" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span>Accueil</span></button><button type="button" data-t="event" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>Événement</span></button><button type="button" data-t="guests" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5M15.5 14.8c3 .1 5.5 2 5.5 5"/></svg><span>Invités</span></button><button type="button" data-t="replies" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Réponses</span></button><button type="button" data-t="groups" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="3.5" r="1.6"/><circle cx="12" cy="20.5" r="1.6"/><circle cx="3.5" cy="12" r="1.6"/><circle cx="20.5" cy="12" r="1.6"/></svg><span>Tables</span></button><button type="button" data-t="account" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Compte</span></button></nav>
+<div class="content">
+
+<div id="t-home">
+ <h2>Tableau de bord</h2>
+ <div class="tot" id="tot"></div>
+ <div class="prog" aria-hidden="true"><i id="progBar"></i></div><p id="progTxt" style="margin:0 0 18px;color:var(--mute);font-size:.88rem"></p>
+ <h3>Style de l’invitation</h3>
+ <select id="sty"><option value="">Élégant et épuré (Mariage, baptême)</option><option value="dore.html">Chaud et doré (Mariage, gala, anniversaire)</option><option value="enveloppe.html">Romantique, enveloppe (Mariage, baptême)</option><option value="moderne.html">Moderne minimaliste (Conférence, gala, anniversaire)</option><option value="wax.html">Africain, motifs wax (Mariage, anniversaire, fête)</option><option value="floral.html">Floral romantique (Mariage, baptême, anniversaire)</option><option value="nocturne.html">Nocturne, soirée de gala (Gala, soirée, anniversaire)</option><option value="festif.html">Festif et coloré (Anniversaire, baptême, fête)</option><option value="pastel.html">Pastel doux (Baptême, anniversaire d’enfant, diplôme)</option><option value="academique.html">Académique et solennel (Remise de diplôme, conférence, gala)</option></select>
+ <p class="box" id="gen" style="margin-top:12px"></p>
+ <h3>Pour démarrer</h3>
+ <div class="steps">
+  <button type="button" data-go="event"><b>1</b>Remplir les informations de l’événement</button>
+  <button type="button" data-go="guests"><b>2</b>Ajouter vos invités et copier leurs liens</button>
+  <button type="button" data-go="replies"><b>3</b>Suivre les réponses en direct</button>
+ </div>
+</div>
+
+<div id="t-event" hidden>
+ <h2 id="infoTitle">Informations de l’événement</h2>
+ <div class="box">
+  <input id="eb" placeholder="Prénom de la mariée"><input id="eg" placeholder="Prénom du marié">
+  <label>Date et heure<input id="ed" type="datetime-local"></label>
+  <input id="et" placeholder="Sous-titre ou thème (facultatif)">
+  <label><span id="aboutLbl">Présentation (facultatif)</span><textarea id="ab"></textarea></label>
+  <label><span id="peopleLbl">Personnes</span><textarea id="pe"></textarea></label>
+  <input id="ev" placeholder="Nom de la salle"><input id="ea" placeholder="Adresse"><input id="ec" placeholder="Ville"><input id="edl" placeholder="Répondre avant le (ex. 12 août 2027)">
+  <input id="c1n" placeholder="Contact 1, nom"><input id="c1p" placeholder="Contact 1, téléphone"><input id="c2n" placeholder="Contact 2, nom"><input id="c2p" placeholder="Contact 2, téléphone">
+  <label>Programme : une ligne par moment « heure | titre | description »<textarea id="pg" placeholder="16:00 | Accueil des invités | Installation et rafraîchissements"></textarea></label>
+  <label>Photos (les 3 premières ouvrent l’invitation)<input id="pi" type="file" accept="image/*" multiple></label>
+  <div id="pl"></div>
+  <button id="se">Enregistrer les informations</button><div id="em2" role="status"></div>
+ </div>
+</div>
+
+<div id="t-guests" hidden>
+ <h2>Invités</h2>
+ <div class="box"><input id="gn" placeholder="Nom de l’invité"><select id="gg"></select><button id="add">Ajouter et créer son lien</button><div id="aerr" class="err"></div></div>
+ <h3>Liens personnels</h3><div id="gl"></div>
+</div>
+
+<div id="t-replies" hidden>
+ <h2>Réponses reçues</h2>
+ <button class="l" id="csv" style="margin-bottom:10px">Exporter la liste (CSV)</button>
+ <div id="rl"></div>
+</div>
+
+<div id="t-groups" hidden>
+ <h2>Tables et tenues</h2>
+ <p style="color:var(--mute);margin:0 0 14px">Chaque groupe d’invités a sa table et sa tenue, visibles sur la carte de l’invité.</p>
+ <div id="ge"></div><button id="sg">Enregistrer les groupes</button> <span id="gm" class="ok"></span>
+</div>
+
+<div id="t-account" hidden>
+ <h2>Mon compte</h2>
+ <div class="box"><p id="who"></p>
+  <input id="np" type="password" placeholder="Nouveau mot de passe" autocomplete="new-password"><button id="cp">Changer mon mot de passe</button><div id="pm" role="status"></div></div>
+ <div class="box"><b>Supprimer mon compte</b>
+  <p>Efface définitivement mon événement, mes invités, les réponses et mes photos. Cette action est irréversible.</p>
+  <input id="dc" placeholder="Tapez SUPPRIMER pour confirmer"><button id="del" class="danger">Supprimer mon compte</button><div id="dm" class="err" role="alert"></div></div>
+</div>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const sb=supabase.createClient("https://bdrcnwxrjuwwefspemnm.supabase.co","sb_publishable_updtYL5csEVjxQwaGTazbw_hI-BEUwO");
+const $=id=>document.getElementById(id),v=id=>$(id).value.trim();
+const slugify=n=>n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function el(t,txt,cls){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+let EVT=null,G=[],GS=[],RS=[],UID=null,signup=false;
+
+/* ---------- Connexion, création de compte ---------- */
+$("mode").onclick=()=>{signup=!signup;$("lt").textContent=signup?"Créer mon compte":"Connexion";$("go").textContent=signup?"Créer mon compte":"Se connecter";
+  $("mode").textContent=signup?"J’ai déjà un compte : me connecter":"Pas encore de compte ? Créer un compte";$("pw").autocomplete=signup?"new-password":"current-password";$("lerr").textContent=""};
+$("go").onclick=async()=>{const email=v("em"),password=$("pw").value;$("lerr").className="err";
+  if(!email||password.length<8){$("lerr").textContent="Indiquez un e-mail et un mot de passe de 8 caractères minimum.";return}
+  if(signup){const {data,error}=await sb.auth.signUp({email,password});
+    if(error){$("lerr").textContent="Création impossible : "+error.message;return}
+    if(!data.session){$("lerr").className="ok";$("lerr").textContent="Compte créé. Vérifiez votre e-mail pour confirmer, puis connectez-vous.";return}
+  }else{const {error}=await sb.auth.signInWithPassword({email,password});
+    if(error){$("lerr").textContent="E-mail ou mot de passe incorrect.";return}}
+  start()};
+$("forgot").onclick=async()=>{if(!v("em")){$("lerr").textContent="Écrivez d’abord votre e-mail ci-dessus.";return}
+  const {error}=await sb.auth.resetPasswordForEmail(v("em"),{redirectTo:location.origin+location.pathname});
+  $("lerr").className=error?"err":"ok";$("lerr").textContent=error?"Envoi impossible : "+error.message:"Un e-mail pour changer votre mot de passe vous a été envoyé."};
+sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY"){$("login").hidden=true;$("app").hidden=true;$("rec").hidden=false}});
+$("rgo").onclick=async()=>{if($("rp").value.length<8){$("rerr").textContent="8 caractères minimum.";return}
+  const {error}=await sb.auth.updateUser({password:$("rp").value});if(error){$("rerr").textContent=error.message;return}$("rec").hidden=true;start()};
+$("out").onclick=async()=>{await sb.auth.signOut();start()};
+
+const TABS=["home","event","guests","replies","groups","account"];
+function showTab(n){TABS.forEach(t=>{$("t-"+t).hidden=t!==n});document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.t===n)));scrollTo(0,0)}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showTab(b.dataset.go));
+async function start(){const {data}=await sb.auth.getSession(),s=data.session;
+  $("login").hidden=!!s;$("app").hidden=true;$("choose").hidden=true;if(!s){EVT=null;return}
+  UID=s.user.id;$("who").textContent="Connecté : "+s.user.email;await boot()}
+const LBL={"mariage": {"a": "Prénom de la mariée", "b": "Prénom du marié", "title": "Informations du mariage", "tag": "Phrase d’accroche (ex. Deux cœurs, une promesse)", "about": "Notre histoire (facultatif)", "people": "Famille, témoins, invités d’honneur : une ligne par personne « Nom | Rôle »", "ex": "Jean Mukendi | Père de la mariée"}, "anniversaire": {"a": "Prénom de la personne fêtée", "b": "", "title": "Informations de la fête", "tag": "Ex. 30 ans !", "about": "Quelques mots sur la fête (facultatif)", "people": "Organisateurs : une ligne par personne « Nom | Rôle »", "ex": "Marie Kabila | Organisatrice"}, "bapteme": {"a": "Prénom de l’enfant", "b": "", "title": "Informations du baptême", "tag": "Ex. Baptême de Grâce", "about": "Un mot pour les invités (facultatif)", "people": "Parrain, marraine, famille : une ligne par personne « Nom | Rôle »", "ex": "Paul Ilunga | Parrain"}, "gala": {"a": "Nom de la soirée", "b": "", "title": "Informations de la soirée", "tag": "Thème de la soirée", "about": "Présentation de la soirée (facultatif)", "people": "Hôtes et invités d’honneur : « Nom | Fonction »", "ex": "Alice Mwamba | Maîtresse de cérémonie"}, "conference": {"a": "Titre de la conférence", "b": "", "title": "Informations de la conférence", "tag": "Thème ou sous-titre", "about": "Présentation de l’événement (objectifs, public visé)", "people": "Intervenants et organisateurs : « Nom | Fonction | Sujet »", "ex": "Dr Samuel Banza | Économiste | L’avenir du numérique"}, "diplome": {"a": "Nom du diplômé(e)", "b": "", "title": "Informations de la cérémonie", "tag": "Diplôme et promotion (ex. Licence en génie logiciel · 2027)", "about": "Mot de bienvenue (facultatif)", "people": "Jury et invités d’honneur : « Nom | Fonction »", "ex": "Pr Esther Kalala | Présidente du jury"}, "fete": {"a": "Nom de la fête", "b": "", "title": "Informations de la fête", "tag": "Sous-titre (facultatif)", "about": "Quelques mots sur la fête (facultatif)", "people": "Organisateurs : « Nom | Rôle »", "ex": "Chantal Tshibola | Organisatrice"}};
+function applyLabels(){const L=LBL[EVT.event_type]||LBL.mariage;
+  $("eb").placeholder=L.a;$("eg").placeholder=L.b||"";$("eg").hidden=!L.b;$("infoTitle").textContent=L.title;
+  $("et").placeholder=L.tag;$("aboutLbl").textContent=L.about;$("peopleLbl").textContent=L.people;$("pe").placeholder=L.ex}
+async function boot(){
+  let r=await sb.from("events").select("*").maybeSingle();
+  if(!r.data){$("app").hidden=true;$("choose").hidden=false;return}
+  $("choose").hidden=true;$("app").hidden=false;showTab("home");
+  EVT=r.data;EVT.photos=Array.isArray(EVT.photos)?EVT.photos:[];applyLabels();fillEvent();await load()}
+$("typok").onclick=async()=>{const c=await sb.rpc("create_my_event",{p_type:$("typ").value});
+  if(c.error){$("terr").textContent="Création impossible : "+c.error.message+" (la migration a-t-elle été exécutée ?)";return}
+  boot()};
+
+/* ---------- Invités, réponses, groupes ---------- */
+async function load(){
+  const [g,gs,rs]=await Promise.all([sb.from("groups").select("*").eq("event_id",EVT.id).order("sort"),sb.from("guests").select("*").eq("event_id",EVT.id).order("created_at"),sb.from("rsvps").select("*").eq("event_id",EVT.id).order("created_at")]);
+  G=g.data||[];GS=gs.data||[];RS=rs.data||[];draw()}
+const base=()=>new URL("./",location.href).href+(EVT.style||"elegant.html")+"?e="+EVT.slug;
+function draw(){
+  const yes=RS.filter(r=>r.attending),no=RS.filter(r=>!r.attending),seen=new Set(RS.map(r=>r.slug));
+  const pend=GS.filter(x=>!seen.has(x.slug)).length,pers=yes.reduce((a,r)=>a+(r.count||0),0);
+  $("tot").innerHTML="";[["Invités",GS.length],["Confirmés",yes.length],["Personnes",pers],["Refus",no.length],["Sans réponse",pend]].forEach(([k,n])=>{const d=el("div",k);d.prepend(el("b",n));$("tot").appendChild(d)});
+  $("progBar").style.width=(GS.length?Math.round(100*(GS.length-pend)/GS.length):0)+"%";$("progTxt").textContent=GS.length?(GS.length-pend)+" réponse(s) sur "+GS.length+" invité(s)":"Ajoutez vos invités pour suivre les réponses";
+  $("gg").innerHTML="";G.forEach(g=>{const o=el("option",g.label);o.value=g.id;$("gg").appendChild(o)});
+  $("gen").textContent="";const gb=el("button","Copier le lien général de l’invitation","l");gb.onclick=()=>navigator.clipboard.writeText(base()).then(()=>gb.textContent="Lien copié");$("gen").appendChild(gb);
+  $("gl").innerHTML="";
+  GS.forEach(x=>{const r=el("div",null,"row"),d=el("div");d.appendChild(el("b",x.name));
+    const rv=RS.find(q=>q.slug===x.slug);d.appendChild(document.createTextNode(rv?(rv.attending?"a confirmé":"a refusé"):"sans réponse"));
+    const bt=el("div");const c=el("button","Copier le lien","l");c.onclick=()=>navigator.clipboard.writeText(base()+"#"+x.slug).then(()=>c.textContent="Lien copié");
+    const x2=el("button","Supprimer","l");x2.onclick=async()=>{if(!confirm("Supprimer "+x.name+" ?"))return;await sb.from("guests").delete().eq("event_id",EVT.id).eq("slug",x.slug);await sb.from("rsvps").delete().eq("event_id",EVT.id).eq("slug",x.slug);load()};
+    bt.append(c," ",x2);r.append(d,bt);$("gl").appendChild(r)});
+  $("rl").innerHTML="";RS.forEach(r=>{const w=el("div",null,"row"),d=el("div");d.appendChild(el("b",r.name));
+    d.appendChild(document.createTextNode(r.attending?(r.group_label+" · "+r.table_name+" · "+r.count+" pers."):"Ne viendra pas"));w.appendChild(d);$("rl").appendChild(w)});
+  $("ge").innerHTML="";G.forEach(g=>{const b=el("div",null,"box");b.appendChild(el("b",g.label));
+    const t=el("input"),d=el("input");t.value=g.table_name;d.value=g.dress;t.dataset.id=d.dataset.id=g.id;t.dataset.k="table_name";d.dataset.k="dress";b.append(t,d);$("ge").appendChild(b)})}
+$("add").onclick=async()=>{const n=v("gn"),sl=slugify(n);if(!sl){$("aerr").textContent="Nom invalide.";return}
+  const {error}=await sb.from("guests").insert({event_id:EVT.id,slug:sl,name:n,group_id:$("gg").value});
+  $("aerr").textContent=error?"Impossible d’ajouter (nom déjà utilisé ?).":"";if(!error){$("gn").value="";load()}};
+$("sg").onclick=async()=>{const by={};document.querySelectorAll("#ge input").forEach(i=>{(by[i.dataset.id]??={})[i.dataset.k]=i.value.trim()});
+  for(const id in by) await sb.from("groups").update(by[id]).eq("event_id",EVT.id).eq("id",id);$("gm").textContent="Enregistré.";load()};
+$("csv").onclick=()=>{const q=x=>'"'+String(x??"").replace(/"/g,'""')+'"';
+  const rows=[["Nom","Groupe","Table","Personnes","Présence"],...RS.map(r=>[r.name,r.group_label,r.table_name,r.count,r.attending?"oui":"non"])];
+  const a=el("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(";")).join("\n")],{type:"text/csv"}));a.download="invites.csv";a.click()};
+$("sty").onchange=async()=>{EVT.style=$("sty").value;await sb.from("events").update({style:EVT.style}).eq("id",EVT.id);draw()};
+
+/* ---------- Informations du mariage ---------- */
+function fillEvent(){const E=EVT;$("evName").textContent=(E.bride||"Mon événement")+(E.groom?" & "+E.groom:"");$("sty").value=E.style||"";
+  $("eb").value=E.bride||"";$("eg").value=E.groom||"";$("ed").value=E.event_date||"";$("ev").value=E.venue||"";$("ea").value=E.address||"";$("ec").value=E.city||"";$("edl").value=E.deadline||"";
+  $("c1n").value=E.contact1_name||"";$("c1p").value=E.contact1_phone||"";$("c2n").value=E.contact2_name||"";$("c2p").value=E.contact2_phone||"";
+  $("pg").value=(E.program||[]).map(p=>[p.t,p.title,p.desc].join(" | ")).join("\n");
+  $("et").value=E.tagline||"";$("ab").value=E.about||"";$("pe").value=(E.people||[]).map(p=>[p.name,p.role,p.desc].join(" | ").replace(/( \| )+$/,"")).join("\n");drawPh()}
+function drawPh(){$("pl").innerHTML="";EVT.photos.forEach((u,i)=>{const w=el("div",null,"th"),im=el("img");im.src=u;im.alt="Photo "+(i+1);const b=el("button","Retirer","l");b.onclick=()=>{EVT.photos.splice(i,1);drawPh()};w.append(im,b);$("pl").appendChild(w)})}
+async function shrink(f){try{const bm=await createImageBitmap(f),r=Math.min(1,1400/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*r);c.height=Math.round(bm.height*r);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(ok,"image/jpeg",.85))}catch(e){return f}}
+$("pi").onchange=async e=>{$("em2").className="";$("em2").textContent="Envoi des photos…";let fail=0;
+  for(const f of e.target.files){const blob=await shrink(f),path=UID+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+".jpg";
+    const {error}=await sb.storage.from("photos").upload(path,blob,{contentType:"image/jpeg"});
+    if(error){fail++;$("em2").textContent="Envoi impossible : "+error.message}else EVT.photos.push(sb.storage.from("photos").getPublicUrl(path).data.publicUrl)}
+  drawPh();if(!fail)$("em2").textContent="Photos ajoutées. Pensez à enregistrer.";e.target.value=""};
+$("se").onclick=async()=>{if(!v("ed")){$("em2").className="err";$("em2").textContent="Indiquez la date et l’heure du mariage.";return}
+  const prog=v("pg").split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(a=>a[0]).map(a=>({t:a[0],title:a[1]||"",desc:a[2]||""}));
+  const people=v("pe").split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(a=>a[0]).map(a=>({name:a[0],role:a[1]||"",desc:a[2]||""}));
+  const upd={tagline:v("et"),about:$("ab").value.trim(),people,bride:v("eb"),groom:v("eg"),event_date:v("ed"),venue:v("ev"),address:v("ea"),city:v("ec"),deadline:v("edl"),
+    contact1_name:v("c1n"),contact1_phone:v("c1p"),contact2_name:v("c2n"),contact2_phone:v("c2p"),program:prog,photos:EVT.photos,updated_at:new Date().toISOString()};
+  const {error}=await sb.from("events").update(upd).eq("id",EVT.id);
+  $("em2").className=error?"err":"ok";$("em2").textContent=error?"L’enregistrement a échoué. Détail : "+error.message+(error.code?" (code "+error.code+")":""):"Informations enregistrées.";
+  if(!error)Object.assign(EVT,upd)};
+
+/* ---------- Mon compte ---------- */
+$("cp").onclick=async()=>{if($("np").value.length<8){$("pm").className="err";$("pm").textContent="8 caractères minimum.";return}
+  const {error}=await sb.auth.updateUser({password:$("np").value});$("pm").className=error?"err":"ok";$("pm").textContent=error?error.message:"Mot de passe changé.";if(!error)$("np").value=""};
+$("del").onclick=async()=>{if(v("dc")!=="SUPPRIMER"){$("dm").textContent="Tapez SUPPRIMER pour confirmer.";return}
+  try{const {data}=await sb.storage.from("photos").list(UID,{limit:500});if(data&&data.length)await sb.storage.from("photos").remove(data.map(f=>UID+"/"+f.name))}catch(e){}
+  const {error}=await sb.rpc("delete_my_account");if(error){$("dm").textContent="Suppression impossible : "+error.message;return}
+  await sb.auth.signOut();await start();$("lerr").className="ok";$("lerr").textContent="Votre compte et toutes ses données ont été supprimés."};
+if(location.hash==="#creer")$("mode").click();
+start();
+</script></body></html>
